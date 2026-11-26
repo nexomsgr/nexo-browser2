@@ -83,4 +83,10 @@ jobs:
           pattern: bench-*
           path: all
           merge-multiple: true
-      - shell:
+      - name: Compare results
+        shell: pwsh
+        run: ./nexo-browser/scripts/compare.ps1 -Dir all -Base nexo-balanced | Tee-Object report.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench-report
+          path: report.txt

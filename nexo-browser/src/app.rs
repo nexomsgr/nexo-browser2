@@ -92,6 +92,8 @@ enum UserEvent {
     ChromeReady,
     /// Страница меню ⋮ загрузилась.
     MenuReady,
+    /// Всплывашка сообщила о потере фокуса: через короткую паузу проверяем, активна ли она на самом деле.
+    PopupFocusCheck,
     /// Результат проверки «есть ли во вкладке несохранённый ввод» перед сном.
     InputProbe(TabId, bool, SleepKind),
     /// WebView2 ответил на `TrySuspend`.
@@ -332,7 +334,7 @@ pub fn run() -> Result<()> {
                 window_id,
                 event: WindowEvent::Focused(false),
                 ..
-            } if app.is_popup_window(window_id) => app.popup_close(),
+            } if app.is_popup_window(window_id) => app.popup_focus_lost(),
             Event::WindowEvent {
                 window_id,
                 event: WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. },
@@ -830,6 +832,11 @@ impl App {
                 self.menu_push_state();
             }
             UserEvent::MenuReady => self.on_popup_ready(),
+            UserEvent::PopupFocusCheck => {
+                if self.popup.is_some() && !self.popup_is_active() {
+                    self.popup_close();
+                }
+            }
             UserEvent::InputProbe(id, dirty, kind) => self.on_probe(id, dirty, kind),
             UserEvent::SuspendDone(id, ok) => self.on_suspend_done(id, ok),
             UserEvent::Cmd(cmd) => return self.run_command(cmd),
@@ -1105,6 +1112,41 @@ impl App {
 
     fn is_popup_window(&self, id: tao::window::WindowId) -> bool {
         self.popup.as_ref().is_some_and(|p| p.window.id() == id)
+    }
+
+    /// Windows шлёт «потеря фокуса» окну и тогда, когда фокус просто уходит внутрь его же WebView2
+    /// (это случается сразу после загрузки страницы меню), поэтому закрывать по самому событию нельзя.
+    /// Через короткую паузу проверяем настоящую активность окна.
+    fn popup_focus_lost(&self) {
+        let proxy = self.proxy.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(150));
+            let _ = proxy.send_event(UserEvent::PopupFocusCheck);
+        });
+    }
+
+    /// Активно ли окно всплывашки (или его WebView2) на самом деле — по данным Windows.
+    #[cfg(windows)]
+    fn popup_is_active(&self) -> bool {
+        use std::ffi::c_void;
+        use tao::platform::windows::WindowExtWindows;
+        use windows::Win32::Foundation::HWND;
+        use windows::Win32::UI::WindowsAndMessaging::{GetAncestor, GetForegroundWindow, IsChild, GA_ROOT};
+
+        let Some(p) = &self.popup else { return false };
+        let popup = HWND(p.window.hwnd() as *mut c_void);
+        unsafe {
+            let fg = GetForegroundWindow();
+            if fg.0.is_null() {
+                return false;
+            }
+            fg == popup || IsChild(popup, fg).as_bool() || GetAncestor(fg, GA_ROOT) == popup
+        }
+    }
+
+    #[cfg(not(windows))]
+    fn popup_is_active(&self) -> bool {
+        false
     }
 
     fn popup_close(&mut self) {

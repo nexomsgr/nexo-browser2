@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'">
+<title>Новая вкладка</title>
+<style>
+/*THEME*/
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; align-items: center; justify-content: center; padding-bottom: 6vh;
+  font: 15px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+.wrap { width: min(640px, 86vw); text-align: center; }
+h1 {
+  margin: 0 0 28px; font-size: 68px; font-weight: 700; letter-spacing: -2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-cyan));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+form {
+  display: flex; align-items: center; height: 52px; padding: 0 22px;
+  background: var(--panel); border: 1px solid var(--panel-border); border-radius: 26px;
+  transition: border-color .15s, box-shadow .15s;
+}
+form:focus-within { border-color: var(--accent-cyan); box-shadow: 0 0 0 4px rgba(53, 184, 245, .15); }
+input {
+  flex: 1; height: 100%; border: 0; outline: 0; background: transparent;
+  color: var(--text); font: inherit; font-size: 16px;
+}
+input::placeholder { color: var(--text-dim); }
+.sites { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 12px; margin: 30px auto 0; width: min(560px, 86vw); }
+.site { position: relative; min-width: 0; }
+.site .open { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 4px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--text); font: inherit; font-size: 12.5px; cursor: default; }
+.site .open:hover { background: var(--panel-hover); }
+.site .tile { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--panel); border: 1px solid var(--panel-border); color: var(--accent-cyan); font-size: 20px; font-weight: 700; }
+.site .tile.plus { color: var(--text-dim); font-size: 26px; font-weight: 400; border-style: dashed; }
+.site .name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site .del { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: var(--panel-hover); color: var(--text-dim); font-size: 15px; line-height: 1; cursor: default; opacity: 0; }
+.site:hover .del, .site .del:focus-visible { opacity: 1; }
+.site .del:hover { color: var(--text); background: var(--selected); }
+#add { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .5); }
+#add[hidden] { display: none; }
+#add form { width: min(380px, 90vw); display: grid; gap: 10px; padding: 18px; background: var(--panel); border: 1px solid var(--panel-border); border-radius: 16px; text-align: left; height: auto; border-radius: 16px; }
+#add h2 { margin: 0 0 4px; font-size: 16px; }
+#add input { height: 36px; flex: none; padding: 0 12px; border: 1px solid var(--panel-border); border-radius: 10px; background: var(--bg-start); font-size: 14px; }
+#add input:focus { border-color: var(--accent-cyan); }
+#add .row { display: flex; gap: 8px; justify-content: flex-end; }
+#add button { height: 34px; padding: 0 16px; border: 0; border-radius: 17px; font: inherit; cursor: default; color: var(--text); background: var(--panel-hover); }
+#add button.ok { background: linear-gradient(135deg, var(--accent), var(--accent-cyan)); color: #fff; font-weight: 600; }
+#add-err { min-height: 1.2em; color: var(--warm); font-size: 12.5px; }
+.hint { margin: 18px 0 0; color: var(--text-dim); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Nexo</h1>
+  <form id="f" autocomplete="off">
+    <input id="q" type="text" autofocus spellcheck="false" placeholder="Поиск или адрес сайта" aria-label="Поиск или адрес сайта">
+  </form>
+  <div class="sites" id="sites"></div>
+  <div id="add" hidden>
+  <form id="add-form" autocomplete="off">
+    <h2>Новый ярлык</h2>
+    <input id="add-title" type="text" maxlength="60" placeholder="Название (необязательно)" spellcheck="false">
+    <input id="add-url" type="text" placeholder="Адрес сайта, например example.com" spellcheck="false">
+    <div id="add-err" role="alert"></div>
+    <div class="row"><button type="button" id="add-cancel">Отмена</button><button type="submit" class="ok">Добавить</button></div>
+  </form>
+</div>
+  <p class="hint">Nexo Browser — быстро и бережно к оперативной памяти</p>
+</div>
+<script src="newtab.js"></script>
+</body>
+</html>

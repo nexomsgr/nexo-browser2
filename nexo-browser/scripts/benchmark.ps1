@@ -125,7 +125,7 @@ foreach ($scenario in $Scenarios) {
       if ($proc.MainWindowHandle -ne 0) { $startupMs = [int]$sw.ElapsedMilliseconds; break }
       Start-Sleep -Milliseconds 50
     }
-    if ($proc.HasExited) { Write-Warning "$label/$scenario/$run: процесс завершился сразу после запуска"; continue }
+    if ($proc.HasExited) { Write-Warning "${label}/${scenario}/${run}: процесс завершился сразу после запуска"; continue }
 
     Start-Sleep -Seconds $SettleSeconds
     if ($scenario -eq 'idle10') { Start-Sleep -Seconds $IdleSeconds }

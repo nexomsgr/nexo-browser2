@@ -6,7 +6,7 @@ $all = foreach ($f in (Get-ChildItem $Dir -Filter 'summary-*.csv')) {
   Import-Csv $f.FullName | ForEach-Object { $_ | Add-Member -NotePropertyName Browser -NotePropertyValue $label -PassThru }
 }
 foreach ($metric in 'WorkingSetMB', 'PrivateMB', 'CpuPct', 'StartupMs', 'Processes') {
-  Write-Host "`n== $metric (медиана; % относительно $Base: минус — меньше, чем у $Base) =="
+  Write-Host "`n== $metric (медиана; % относительно ${Base}: минус — меньше, чем у ${Base}) =="
   foreach ($g in ($all | Group-Object Scenario)) {
     $base = $g.Group | Where-Object { $_.Browser -eq $Base } | Select-Object -First 1
     foreach ($r in $g.Group) {

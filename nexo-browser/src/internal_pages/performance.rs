@@ -38,6 +38,8 @@ pub struct ModeInfo {
     pub discard_after_secs: u64,
     /// 0 — без ограничения.
     pub max_live_webviews: usize,
+    /// Выгружать ли вкладки автоматически (перезагрузка при возврате).
+    pub auto_discard: bool,
     pub trims_hidden: bool,
     pub tick_secs: u64,
     /// Режим добавляет аргументы процессов WebView2 (действуют после перезапуска).
@@ -55,6 +57,7 @@ pub fn mode_infos() -> Vec<ModeInfo> {
                 suspend_after_secs: p.suspend_after_secs,
                 discard_after_secs: p.discard_after_secs,
                 max_live_webviews: p.max_live_webviews,
+                auto_discard: p.auto_discard,
                 trims_hidden: m.trim_hidden_immediately(),
                 tick_secs: m.tick_secs(),
                 extra_browser_args: m.browser_args() != PerformanceMode::Balanced.browser_args(),

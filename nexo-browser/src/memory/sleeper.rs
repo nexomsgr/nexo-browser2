@@ -34,7 +34,7 @@ pub fn plan(
 
     for t in tabs.iter().filter(|t| candidate(t)) {
         let idle = idle_secs(t);
-        if idle >= policy.discard_after_secs {
+        if policy.auto_discard && idle >= policy.discard_after_secs {
             discards.push(t.id);
         } else if t.state == TabState::Active && idle >= policy.suspend_after_secs {
             suspends.push(t.id);
@@ -42,7 +42,7 @@ pub fn plan(
     }
 
     // Лимит живых WebView2: выгружаем самые давно использованные.
-    if policy.max_live_webviews > 0 {
+    if policy.auto_discard && policy.max_live_webviews > 0 {
         let live = tabs.iter().filter(|t| t.is_live()).count();
         let live_after = live - discards.len();
         if live_after > policy.max_live_webviews {
@@ -75,6 +75,7 @@ pub fn plan_free_memory(tabs: &[TabInfo], active: Option<TabId>, now_ms: u64) ->
         suspend_after_secs: 0,
         discard_after_secs: 0,
         max_live_webviews: 0,
+        auto_discard: true,
     };
     plan(tabs, active, &p, now_ms)
 }
@@ -97,6 +98,7 @@ mod tests {
         suspend_after_secs: 60,
         discard_after_secs: 600,
         max_live_webviews: 0,
+        auto_discard: true,
     };
 
     #[test]
@@ -182,6 +184,7 @@ mod tests {
             suspend_after_secs: 9999,
             discard_after_secs: 9999,
             max_live_webviews: 2,
+            auto_discard: true,
         };
         let tabs = vec![tab(1, 500), tab(2, 100), tab(3, 300), tab(4, 200)];
         let a = plan(&tabs, Some(TabId(1)), &p, 1_000);
@@ -200,6 +203,7 @@ mod tests {
             suspend_after_secs: 10,
             discard_after_secs: 100,
             max_live_webviews: 3,
+            auto_discard: true,
         };
         let tabs = vec![tab(1, 0), tab(2, 0), tab(3, 0), tab(4, 0)];
         let a = plan(&tabs, Some(TabId(1)), &p, 200_000);
@@ -219,6 +223,22 @@ mod tests {
                 SleepAction::Discard(TabId(3))
             ]
         );
+    }
+
+    #[test]
+    fn no_mode_discards_tabs_automatically() {
+        // Выгруженная вкладка перезагружается и теряет состояние — автоматически этого не делаем.
+        for mode in PerformanceMode::ALL {
+            assert!(!mode.policy().auto_discard, "{mode:?}");
+        }
+        let tabs = vec![tab(1, 0), tab(2, 0), tab(3, 0), tab(4, 0)];
+        for mode in PerformanceMode::ALL {
+            let a = plan(&tabs, Some(TabId(1)), &mode.policy(), 99_999_999);
+            assert!(
+                a.iter().all(|x| matches!(x, SleepAction::Suspend(_))),
+                "{mode:?}: {a:?}"
+            );
+        }
     }
 
     #[test]

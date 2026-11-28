@@ -19,6 +19,9 @@ pub struct SleepPolicy {
     pub discard_after_secs: u64,
     /// Максимум одновременно живых WebView2 (0 = без ограничения).
     pub max_live_webviews: usize,
+    /// Выгружать ли вкладки автоматически. Выгруженная вкладка при возврате загружается заново и теряет
+    /// состояние страницы, поэтому по умолчанию выгрузка только вручную (кнопка «Освободить память»).
+    pub auto_discard: bool,
 }
 
 /// Базовые аргументы WebView2. Нужны, потому что передача своих аргументов отключает набор по умолчанию
@@ -34,16 +37,19 @@ impl PerformanceMode {
                 suspend_after_secs: 30,
                 discard_after_secs: 5 * 60,
                 max_live_webviews: 4,
+                auto_discard: false,
             },
             Self::Balanced => SleepPolicy {
                 suspend_after_secs: 2 * 60,
                 discard_after_secs: 15 * 60,
                 max_live_webviews: 10,
+                auto_discard: false,
             },
             Self::MaxPerformance => SleepPolicy {
                 suspend_after_secs: 10 * 60,
                 discard_after_secs: 60 * 60,
                 max_live_webviews: 0,
+                auto_discard: false,
             },
         }
     }

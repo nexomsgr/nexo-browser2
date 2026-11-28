@@ -48,13 +48,15 @@
       const ul = document.createElement('ul');
       const items = [
         'Приостановка фоновой вкладки: через ' + dur(m.suspend_after_secs),
-        'Выгрузка из памяти: через ' + dur(m.discard_after_secs),
-        m.max_live_webviews ? 'Не более ' + m.max_live_webviews + ' живых вкладок' : 'Без лимита живых вкладок',
+        m.auto_discard
+          ? 'Выгрузка из памяти: через ' + dur(m.discard_after_secs)
+          : 'Вкладки не перезагружаются сами: выгрузка только кнопкой «Освободить память»',
+        m.auto_discard && m.max_live_webviews ? 'Не более ' + m.max_live_webviews + ' живых вкладок' : null,
         m.trims_hidden ? 'Сжатие памяти скрытых вкладок сразу' : 'Скрытые вкладки не сжимаются до сна',
         'Проверка сна каждые ' + dur(m.tick_secs),
       ];
       if (m.extra_browser_args) items.push('Общие процессы для вкладок одного сайта (после перезапуска, экспериментально)');
-      for (const t of items) {
+      for (const t of items.filter(Boolean)) {
         const li = document.createElement('li');
         li.textContent = t;
         ul.append(li);

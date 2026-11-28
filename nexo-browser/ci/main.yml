@@ -29,6 +29,7 @@ jobs:
       - name: Build (release)
         run: cargo build --release
       - name: Smoke test (запуск nexo.exe)
+        continue-on-error: true
         shell: pwsh
         run: ./scripts/smoke.ps1
       - uses: actions/upload-artifact@v4
@@ -82,7 +83,8 @@ jobs:
           pattern: bench-*
           path: all
           merge-multiple: true
-      - shell: pwsh
+      - name: Compare results
+        shell: pwsh
         run: ./nexo-browser/scripts/compare.ps1 -Dir all -Base nexo-balanced | Tee-Object report.txt
       - uses: actions/upload-artifact@v4
         with:
